@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US Payments Negative Balance Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --intuit-blue: #0077C5;
+      --intuit-dark: #1A1A2E;
+      --intuit-navy: #0D2137;
+      --intuit-green: #2CA01C;
+      --intuit-red: #D52B1E;
+      --intuit-orange: #F5A623;
+      --intuit-light: #F4F5F7;
+      --intuit-gray: #6B7280;
+      --intuit-border: #E5E7EB;
+      --gradient-hero: linear-gradient(135deg, #0D2137 0%, #0077C5 50%, #00A8E8 100%);
+      --gradient-card: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.1);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--intuit-dark);
+      background: #fff;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--intuit-border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+      transition: box-shadow 0.3s;
+    }
+    nav.scrolled { box-shadow: var(--shadow-md); }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: var(--intuit-blue); letter-spacing: -0.3px; }
+    .nav-brand span { color: var(--intuit-dark); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--intuit-gray); font-size: 0.875rem;
+      font-weight: 500; transition: color 0.2s; position: relative;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--intuit-blue); }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0;
+      height: 2px; background: var(--intuit-blue); transition: width 0.3s;
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: var(--gradient-hero); color: #fff; padding: 6rem 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -50%; right: -20%; width: 80%;
+      height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .hero-content { max-width: 900px; text-align: center; position: relative; z-index: 2; }
+    .hero-badge {
+      display: inline-block; padding: 0.4rem 1rem; border-radius: 100px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);
+      font-size: 0.8rem; font-weight: 500; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800;
+      line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -1.5px;
+    }
+    .hero p { font-size: 1.15rem; opacity: 0.85; max-width: 650px; margin: 0 auto 2rem; line-height: 1.7; }
+    .hero-stat {
+      display: inline-flex; align-items: baseline; gap: 0.5rem;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 1rem 2rem; backdrop-filter: blur(8px);
+    }
+    .hero-stat .number { font-size: 2.5rem; font-weight: 800; color: #FFD700; }
+    .hero-stat .label { font-size: 0.9rem; opacity: 0.8; }
+    .scroll-cta {
+      margin-top: 3rem; display: flex; flex-direction: column; align-items: center;
+      gap: 0.5rem; opacity: 0.6; font-size: 0.8rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(6px); } }
+    .scroll-cta svg { width: 24px; height: 24px; }
+
+    /* SECTIONS */
+    section { padding: 6rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      display: inline-block; font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1.5px; color: var(--intuit-blue);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700;
+      line-height: 1.2; margin-bottom: 1rem; letter-spacing: -0.8px;
+    }
+    .section-subtitle {
+      font-size: 1.05rem; color: var(--intuit-gray); max-width: 700px;
+      margin-bottom: 3rem; line-height: 1.7;
+    }
+
+    /* PROBLEM SECTION */
+    .problem { background: var(--intuit-light); }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .problem-card {
+      background: var(--gradient-card); border-radius: var(--radius);
+      padding: 2rem; box-shadow: var(--shadow-sm);
+      border: 1px solid var(--intuit-border); transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .problem-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .problem-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .problem-card p { font-size: 0.92rem; color: var(--intuit-gray); line-height: 1.7; }
+    .problem-card .icon {
+      width: 44px; height: 44px; border-radius: 12px; display: flex;
+      align-items: center; justify-content: center; margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+    .icon-red { background: #FEE2E2; }
+    .icon-blue { background: #DBEAFE; }
+    .icon-green { background: #D1FAE5; }
+    .icon-orange { background: #FEF3C7; }
+
+    /* APPROACH SECTION */
+    .approach-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .approach-card {
+      background: #fff; border-radius: var(--radius); padding: 2rem;
+      border: 1px solid var(--intuit-border); transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .approach-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 4px; background: var(--intuit-blue); transform: scaleX(0);
+      transition: transform 0.3s; transform-origin: left;
+    }
+    .approach-card:hover::before { transform: scaleX(1); }
+    .approach-card:hover { box-shadow: var(--shadow-md); }
+    .approach-num {
+      font-size: 2.5rem; font-weight: 800; color: var(--intuit-blue);
+      opacity: 0.15; line-height: 1; margin-bottom: 0.5rem;
+    }
+    .approach-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .approach-card p { font-size: 0.88rem; color: var(--intuit-gray); line-height: 1.6; }
+
+    /* METHODOLOGY */
+    .methodology { background: var(--intuit-navy); color: #fff; }
+    .methodology .section-label { color: #60A5FA; }
+    .methodology .section-subtitle { color: rgba(255,255,255,0.6); }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .method-block {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius); padding: 2rem;
+    }
+    .method-block h3 {
+      font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .method-block h3 span { font-size: 1.2rem; }
+    .method-block p, .method-block li {
+      font-size: 0.9rem; color: rgba(255,255,255,0.7); line-height: 1.7;
+    }
+    .method-block ul { list-style: none; padding: 0; }
+    .method-block li { padding: 0.3rem 0; padding-left: 1.2rem; position: relative; }
+    .method-block li::before {
+      content: ''; position: absolute; left: 0; top: 0.75rem;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--intuit-blue);
+    }
+
+    /* DATA TABLE */
+    .table-wrapper {
+      overflow-x: auto; border-radius: var(--radius);
+      box-shadow: var(--shadow-md); border: 1px solid var(--intuit-border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead { background: var(--intuit-navy); color: #fff; }
+    th {
+      padding: 1rem 1.25rem; text-align: left; font-weight: 600;
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    td { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--intuit-border); }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: #F0F7FF; }
+    .positive { color: var(--intuit-green); font-weight: 600; }
+    .negative { color: var(--intuit-red); font-weight: 600; }
+    .amount { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+    /* INFLOW TABLE */
+    .inflow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    .inflow-table { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--intuit-border); }
+    .inflow-table table { margin: 0; }
+    .inflow-note {
+      background: #F0F7FF; border-radius: var(--radius); padding: 1.5rem;
+      border-left: 4px solid var(--intuit-blue);
+    }
+    .inflow-note h4 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .inflow-note p { font-size: 0.88rem; color: var(--intuit-gray); }
+
+    /* FORECAST TABLE */
+    .forecast-section { background: var(--intuit-light); }
+    .forecast-highlight {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .forecast-kpi {
+      background: #fff; border-radius: var(--radius); padding: 1.5rem;
+      text-align: center; box-shadow: var(--shadow-sm);
+      border: 1px solid var(--intuit-border);
+    }
+    .forecast-kpi .kpi-value {
+      font-size: 1.8rem; font-weight: 800; color: var(--intuit-blue);
+      margin-bottom: 0.25rem;
+    }
+    .forecast-kpi .kpi-label { font-size: 0.8rem; color: var(--intuit-gray); text-transform: uppercase; letter-spacing: 0.5px; }
+    .forecast-kpi .kpi-sub { font-size: 0.75rem; color: var(--intuit-gray); margin-top: 0.25rem; }
+
+    /* NEXT STEPS */
+    .next-steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .step-card {
+      background: #fff; border-radius: var(--radius); padding: 1.75rem;
+      border: 1px solid var(--intuit-border); box-shadow: var(--shadow-sm);
+      display: flex; gap: 1rem; transition: all 0.3s;
+    }
+    .step-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .step-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--intuit-blue); color: #fff; font-weight: 700; font-size: 0.9rem;
+    }
+    .step-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .step-card p { font-size: 0.85rem; color: var(--intuit-gray); line-height: 1.6; }
+
+    /* FAQ */
+    .faq { background: var(--intuit-light); }
+    .faq-item {
+      background: #fff; border-radius: var(--radius); padding: 2rem;
+      margin-bottom: 1rem; border: 1px solid var(--intuit-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--intuit-navy); }
+    .faq-item p { font-size: 0.9rem; color: var(--intuit-gray); line-height: 1.7; }
+    .faq-item ul { margin-top: 0.5rem; padding-left: 1.25rem; }
+    .faq-item li { font-size: 0.88rem; color: var(--intuit-gray); line-height: 1.7; margin-bottom: 0.25rem; }
+
+    /* FOOTER */
+    footer {
+      background: var(--intuit-navy); color: rgba(255,255,255,0.5);
+      text-align: center; padding: 2.5rem 2rem; font-size: 0.8rem;
+    }
+
+    /* CHART BAR VIZ */
+    .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding-top: 1rem; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 4px; }
+    .bar {
+      width: 100%; border-radius: 6px 6px 0 0; transition: height 0.8s ease;
+      position: relative; min-width: 30px;
+    }
+    .bar-label { font-size: 0.65rem; color: var(--intuit-gray); white-space: nowrap; }
+    .bar-value { font-size: 0.7rem; font-weight: 600; color: var(--intuit-dark); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .problem-grid, .approach-cards, .method-grid, .inflow-grid,
+      .forecast-highlight, .next-steps-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    /* ANIMATIONS */
+    .fade-up {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-brand"><span>Intuit</span> &middot; Risk Analytics</div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#approach">Approach</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#forecast">Forecast</a></li>
+    <li><a href="#next-steps">Next Steps</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">US Payments &middot; Risk Analytics</div>
+    <h1>Negative Balance Forecast</h1>
+    <p>A forward-looking framework for inflow/outflow expectations, enabling granular identification of risk drivers and proactive expense management.</p>
+    <div class="hero-stat">
+      <span class="number">7.2</span>
+      <span class="label">bps max delta between<br>booked loss &amp; expense</span>
+    </div>
+    <div class="scroll-cta">
+      <span>Scroll to explore</span>
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="container fade-up">
+    <span class="section-label">The Problem</span>
+    <h2 class="section-title">Risk Expense Is More Than Booked Losses</h2>
+    <p class="section-subtitle">The delta between booked loss and expense can be as high as 7.2 bps, driven by changes in reserves. Tracking negative balance movements is essential for effective risk oversight.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon icon-red">&#9888;</div>
+        <h3>Reactive Story Telling</h3>
+        <p>Previously, risk analysis relied on directional insights without an established baseline — making it difficult to distinguish signal from noise.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon icon-orange">&#128200;</div>
+        <h3>No Established Baseline</h3>
+        <p>Without a forecasting framework, teams lacked the ability to quantify expected performance and identify true deviations.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon icon-blue">&#128269;</div>
+        <h3>Limited Root Cause Visibility</h3>
+        <p>Directional insights couldn't isolate whether variance was driven by inflow changes (disputes) or outflow pressure (collections/write-offs).</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon icon-green">&#9881;</div>
+        <h3>Fragmented Feedback Loop</h3>
+        <p>Customer experiments, mid-market initiatives, fraud pressure, and ops enhancements were all tracked separately without unified context.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach">
+  <div class="container fade-up">
+    <span class="section-label">The Solution</span>
+    <h2 class="section-title">Forward-Looking Forecasting Framework</h2>
+    <p class="section-subtitle">A newly implemented framework that establishes a negative balance baseline, forecasts both inflow and outflow dynamics, and enables granular driver identification.</p>
+    <div class="approach-cards">
+      <div class="approach-card">
+        <div class="approach-num">01</div>
+        <h3>Baseline Establishment</h3>
+        <p>Compute historical inflow and outflow rates using median ratios across 6-12 month snapshots to create stable, outlier-resistant baselines.</p>
+      </div>
+      <div class="approach-card">
+        <div class="approach-num">02</div>
+        <h3>Inflow &amp; Outflow Forecasting</h3>
+        <p>Forecast both dimensions independently — inflow from expected transaction volumes, outflow from historical resolution rates — for granular driver isolation.</p>
+      </div>
+      <div class="approach-card">
+        <div class="approach-num">03</div>
+        <h3>Performance Tracking &amp; RCA</h3>
+        <p>Baselines enable root cause analysis and policy refinements. Feb performance is within ~5% variance for both inflow and outflow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="methodology" id="methodology">
+  <div class="container fade-up">
+    <span class="section-label">Methodology</span>
+    <h2 class="section-title">Inflow Curves &amp; Outflow Rates</h2>
+    <p class="section-subtitle">Historical computation using cohort-based aging analysis and median smoothing.</p>
+    <div class="method-grid">
+      <div class="method-block">
+        <h3><span>&#128200;</span> Inflow Curves</h3>
+        <ul>
+          <li><strong>Step 1:</strong> Compute historical inflow rates per cohort — Ratio = New negative balance / Transaction volume</li>
+          <li>Ratios computed per segment (Card, ACH)</li>
+          <li><strong>Step 2:</strong> Calculate baseline using last 6 month-end snapshots</li>
+          <li>Median ratio across snapshots for each aging bucket</li>
+        </ul>
+        <div style="margin-top:1.5rem;">
+          <table style="width:100%;font-size:0.82rem;">
+            <thead><tr><th>Aging Cohort</th><th>Card (bps)</th><th>ACH (bps)</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>0.8</td><td>5.4</td></tr>
+              <tr><td>1</td><td>2.1</td><td>3.9</td></tr>
+              <tr><td>2</td><td>1.5</td><td>0.5</td></tr>
+              <tr><td>3</td><td>1.0</td><td>0.2</td></tr>
+              <tr><td>4</td><td>0.7</td><td>0.1</td></tr>
+              <tr><td>5</td><td>0.4</td><td>0.0</td></tr>
+              <tr><td>6+</td><td>0.01</td><td>0.004</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="method-block">
+        <h3><span>&#128201;</span> Outflow Rate</h3>
+        <ul>
+          <li><strong>Step 1:</strong> Compute historical outflow rate — Resolved Balance / Beginning Balance for each month</li>
+          <li><strong>Step 2:</strong> Calculate baseline using last 12 month-end snapshots</li>
+          <li>Median chosen over mean to reduce impact of outlier months</li>
+        </ul>
+        <div style="margin-top:2rem;text-align:center;padding:2rem;background:rgba(255,255,255,0.05);border-radius:12px;">
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;">Median Outflow Rate</div>
+          <div style="font-size:3rem;font-weight:800;color:#60A5FA;">27.8%</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.25rem;">Based on 12-month median</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATION EXAMPLE -->
+<section id="calculation">
+  <div class="container fade-up">
+    <span class="section-label">How It Works</span>
+    <h2 class="section-title">Forecast Calculation Example</h2>
+    <p class="section-subtitle">February 2026 walkthrough — combining expected transaction volumes with inflow curves and outflow rates.</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Aging Cohort</th><th>Cohort Period</th><th>Inflow Rate (bps)</th><th>Txn Volume</th><th>Inflow Forecast</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>2026-02</td><td>3.3</td><td class="amount">$17.1B</td><td class="amount">$5,700,220</td></tr>
+          <tr><td>1</td><td>2026-01</td><td>3.1</td><td class="amount">$15.5B</td><td class="amount">$4,894,316</td></tr>
+          <tr><td>2</td><td>2025-12</td><td>1.0</td><td class="amount">$16.9B</td><td class="amount">$1,693,155</td></tr>
+          <tr><td>3</td><td>2025-11</td><td>0.6</td><td class="amount">$15.4B</td><td class="amount">$898,850</td></tr>
+          <tr><td>4</td><td>2025-10</td><td>0.4</td><td class="amount">$18.1B</td><td class="amount">$676,764</td></tr>
+          <tr><td>5</td><td>2025-09</td><td>0.2</td><td class="amount">$17.0B</td><td class="amount">$317,950</td></tr>
+          <tr><td>6+</td><td>2025-08 &amp; earlier</td><td>0.01</td><td class="amount">Sum of 6+</td><td class="amount">$819,986</td></tr>
+          <tr style="background:#F0F7FF;font-weight:600;">
+            <td colspan="4">Total Forecasted Inflow</td>
+            <td class="amount">$15,001,240</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem;">
+      <div style="background:var(--intuit-light);border-radius:12px;padding:1.25rem;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--intuit-gray);text-transform:uppercase;letter-spacing:0.5px;">Beginning Balance</div>
+        <div style="font-size:1.2rem;font-weight:700;margin-top:0.25rem;">$49.36M</div>
+      </div>
+      <div style="background:#FEF3C7;border-radius:12px;padding:1.25rem;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--intuit-gray);text-transform:uppercase;letter-spacing:0.5px;">Forecasted Inflow</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--intuit-red);margin-top:0.25rem;">+$15.00M</div>
+      </div>
+      <div style="background:#D1FAE5;border-radius:12px;padding:1.25rem;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--intuit-gray);text-transform:uppercase;letter-spacing:0.5px;">Forecasted Outflow</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--intuit-green);margin-top:0.25rem;">−$14.73M</div>
+      </div>
+      <div style="background:#DBEAFE;border-radius:12px;padding:1.25rem;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--intuit-gray);text-transform:uppercase;letter-spacing:0.5px;">Final Forecast</div>
+        <div style="font-size:1.2rem;font-weight:700;color:var(--intuit-blue);margin-top:0.25rem;">$49.63M</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORECAST -->
+<section class="forecast-section" id="forecast">
+  <div class="container fade-up">
+    <span class="section-label">Forecast</span>
+    <h2 class="section-title">Feb 2026 — Jul 2026 Projections</h2>
+    <p class="section-subtitle">Negative balance projected to grow from $49.6M to $58.7M over the forecast period, driven by net positive inflows.</p>
+    <div class="forecast-highlight">
+      <div class="forecast-kpi">
+        <div class="kpi-value">$49.6M</div>
+        <div class="kpi-label">Starting Balance</div>
+        <div class="kpi-sub">Feb 28, 2026</div>
+      </div>
+      <div class="forecast-kpi">
+        <div class="kpi-value">$58.7M</div>
+        <div class="kpi-label">Ending Balance</div>
+        <div class="kpi-sub">Jul 31, 2026</div>
+      </div>
+      <div class="forecast-kpi">
+        <div class="kpi-value" style="color:var(--intuit-red);">+18.4%</div>
+        <div class="kpi-label">Projected Growth</div>
+        <div class="kpi-sub">5-month period</div>
+      </div>
+    </div>
+
+    <!-- VISUAL BAR CHART -->
+    <div style="background:#fff;border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow-sm);border:1px solid var(--intuit-border);margin-bottom:2rem;">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1.5rem;">Closing Balance Trend</h3>
+      <div class="bar-chart">
+        <div class="bar-col"><div class="bar-value">$49.6M</div><div class="bar" style="height:72%;background:linear-gradient(180deg,#0077C5,#005A9E);"></div><div class="bar-label">Feb</div></div>
+        <div class="bar-col"><div class="bar-value">$50.9M</div><div class="bar" style="height:76%;background:linear-gradient(180deg,#0077C5,#005A9E);"></div><div class="bar-label">Mar</div></div>
+        <div class="bar-col"><div class="bar-value">$53.1M</div><div class="bar" style="height:82%;background:linear-gradient(180deg,#0077C5,#005A9E);"></div><div class="bar-label">Apr</div></div>
+        <div class="bar-col"><div class="bar-value">$55.1M</div><div class="bar" style="height:87%;background:linear-gradient(180deg,#0077C5,#005A9E);"></div><div class="bar-label">May</div></div>
+        <div class="bar-col"><div class="bar-value">$57.0M</div><div class="bar" style="height:93%;background:linear-gradient(180deg,#0077C5,#005A9E);"></div><div class="bar-label">Jun</div></div>
+        <div class="bar-col"><div class="bar-value">$58.7M</div><div class="bar" style="height:100%;background:linear-gradient(180deg,#FFD700,#F5A623);"></div><div class="bar-label">Jul</div></div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th></th><th>Feb 28</th><th>Mar 31</th><th>Apr 30</th><th>May 31</th><th>Jun 30</th><th>Jul 31</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Beginning Balance</strong></td><td class="amount">$49.36M</td><td class="amount">$49.63M</td><td class="amount">$50.92M</td><td class="amount">$53.12M</td><td class="amount">$55.10M</td><td class="amount">$57.04M</td></tr>
+          <tr><td><strong>Forecasted Inflows</strong></td><td class="amount negative">+$15.00M</td><td class="amount negative">+$16.10M</td><td class="amount negative">+$17.40M</td><td class="amount negative">+$17.83M</td><td class="amount negative">+$18.38M</td><td class="amount negative">+$18.73M</td></tr>
+          <tr><td><strong>Forecasted Outflows</strong></td><td class="amount positive">−$14.73M</td><td class="amount positive">−$14.81M</td><td class="amount positive">−$15.19M</td><td class="amount positive">−$15.85M</td><td class="amount positive">−$16.44M</td><td class="amount positive">−$17.02M</td></tr>
+          <tr><td><strong>Net Flow</strong></td><td class="amount">$0.27M</td><td class="amount">$1.29M</td><td class="amount">$2.20M</td><td class="amount">$1.98M</td><td class="amount">$1.94M</td><td class="amount">$1.71M</td></tr>
+          <tr style="background:#F0F7FF;font-weight:600;"><td><strong>Closing Balance</strong></td><td class="amount">$49.63M</td><td class="amount">$50.92M</td><td class="amount">$53.12M</td><td class="amount">$55.10M</td><td class="amount">$57.04M</td><td class="amount">$58.75M</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT STEPS -->
+<section id="next-steps">
+  <div class="container fade-up">
+    <span class="section-label">Roadmap</span>
+    <h2 class="section-title">Monitoring &amp; Future Steps</h2>
+    <p class="section-subtitle">Continuous refinement through validation, diagnosis, and iterative improvement.</p>
+    <div class="next-steps-grid">
+      <div class="step-card">
+        <div class="step-icon">1</div>
+        <div>
+          <h3>Validation</h3>
+          <p>Compare projected vs. actual AR balances monthly to quantify model precision.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">2</div>
+        <div>
+          <h3>Diagnosis</h3>
+          <p>Isolate variance drivers — determine if driven by inflow (disputes) or outflow pressure (collections/write-offs).</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">3</div>
+        <div>
+          <h3>Variance Benchmarking</h3>
+          <p>Compare current trends against historical baselines to identify emerging seasonal patterns or anomalies.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">4</div>
+        <div>
+          <h3>Operational Feedback Loop</h3>
+          <p>Share insights with Risk Policy and Ops teams for strategy refinement and process improvements.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">5</div>
+        <div>
+          <h3>Iterative Refinement</h3>
+          <p>Integrate diagnostic findings back into the forecasting engine to calibrate weighting and improve accuracy.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">6</div>
+        <div>
+          <h3>Deeper Granularity</h3>
+          <p>Break down outflow by write-offs vs. collections for richer insights. Add adjustments for large losses.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container fade-up">
+    <span class="section-label">FAQ</span>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>How are large losses modeled into the forecast?</h3>
+      <p>Large losses are typically excluded from baseline forecasts due to their low frequency and high severity. While some historical impact is captured in the baseline, these "shocks" remain difficult to predict mathematically. Instead, they are utilized during performance reviews to explain variance against the forecast.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does the model need judgemental adjustments?</h3>
+      <p>Yes, adjustments are necessary to capture qualitative shifts that historical data cannot predict:</p>
+      <ul>
+        <li><strong>Fraud Events:</strong> Accounting for sudden spikes or newly identified risks.</li>
+        <li><strong>New Initiatives:</strong> Adjusting for changes in underwriting or policy shifts.</li>
+        <li><strong>Structural Changes:</strong> Reflecting internal or external shifts in the operating environment.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Intuit &middot; Risk Analytics &middot; US Payments Negative Balance Forecast &middot; Confidential</p>
+</footer>
+
+<script>
+  // Scroll-triggered fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  });
+</script>
+
+</body>
+</html>
